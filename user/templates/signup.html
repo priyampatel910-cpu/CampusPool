@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — PilaniPool{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 68px - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background: radial-gradient(circle at 85% 15%, var(--primary-soft) 0%, transparent 45%);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 36px 32px;
+  }
+
+  .auth-header {
+    margin-bottom: 24px;
+  }
+
+  .auth-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary);
+    background-color: var(--primary-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .auth-title {
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .auth-subtitle {
+    font-size: 0.925rem;
+    color: var(--ink-secondary);
+  }
+
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .field-group input[type="text"],
+  .field-group input[type="email"],
+  .field-group input[type="password"],
+  .field-group input[type="tel"],
+  .field-group select {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--ink);
+    background-color: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .field-group input:focus,
+  .field-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .field-group.has-error input {
+    border-color: #dc2626;
+  }
+
+  .field-group.has-error input:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+
+  .input-password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-password-wrap input {
+    padding-right: 44px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-family: inherit;
+  }
+
+  .toggle-password:hover {
+    color: var(--ink);
+  }
+
+  /* UserCreationForm help_text & password rule list */
+  .field-help {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  .field-help ul {
+    margin: 4px 0 0 18px;
+    padding: 0;
+  }
+
+  .field-error {
+    font-size: 0.825rem;
+    color: #b91c1c;
+    list-style: none;
+  }
+
+  .form-error-box {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+    font-size: 0.875rem;
+  }
+
+  .form-error-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .auth-submit {
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .auth-footer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .auth-footer a {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .auth-footer a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 480px) {
+    .auth-card {
+      padding: 28px 20px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="auth-badge">BITS Pilani Students Only</span>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Join PilaniPool to share cabs with verified campus peers.</p>
+    </div>
+
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="field-group {% if field.errors %}has-error{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+          {% if field.field.widget.input_type == "password" %}
+            <div class="input-password-wrap">
+              {{ field }}
+              <button type="button" class="toggle-password" aria-label="Toggle password visibility">
+                Show
+              </button>
+            </div>
+          {% else %}
+            {{ field }}
+          {% endif %}
+
+          {% if field.errors %}
+            <ul class="field-error">
+              {% for error in field.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if field.help_text %}
+            <div class="field-help">{{ field.help_text|safe }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary btn-lg auth-submit">
+        Create account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="#">Sign in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.toggle-password').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = btn.previousElementSibling;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.textContent = isPassword ? 'Hide' : 'Show';
+    });
+  });
+</script>
+{% endblock %}

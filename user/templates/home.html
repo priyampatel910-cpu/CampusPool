@@ -1,8 +1,323 @@
-<!DOCTYPE html>
+{% extends "base.html" %}
 
-<html>
-    <body>
-        <h1>Welcome to CampusPool</h1>
-        
-    </body>
-</html>
+{% block title %}PilaniPool — Share Cabs with BITS Pilani Students{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Hero Section */
+  .hero {
+    padding: 72px 0 64px;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(circle at 85% 15%, var(--primary-soft) 0%, transparent 45%);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    max-width: 720px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.075rem;
+    color: var(--ink-secondary);
+    max-width: 580px;
+    margin-bottom: 36px;
+  }
+
+  /* Ride Search Bar */
+  .search-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 0.9fr 0.6fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search-field {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 12px;
+    border-right: 1px solid var(--border);
+  }
+
+  .search-field:last-of-type {
+    border-right: none;
+  }
+
+  .search-field label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+
+  .search-field input,
+  .search-field select {
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: transparent;
+    width: 100%;
+  }
+
+  .search-field input::placeholder {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  /* Sections */
+  .section {
+    padding: 64px 0 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .section-desc {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+    margin-top: 4px;
+  }
+
+  /* Popular Routes Grid */
+  .routes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .route-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .route-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .route-path {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .route-arrow {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .route-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .route-price {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* How It Works */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .step-card {
+    padding: 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .step-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .step-card p {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  /* Trust / Bottom CTA */
+  .cta-band {
+    margin-top: 64px;
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    background-color: var(--ink);
+    color: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .cta-band h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .cta-band p {
+    color: #c5cbd8;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    .search-card {
+      grid-template-columns: 1fr;
+    }
+
+    .search-field {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+    }
+
+    .search-field:last-of-type {
+      border-bottom: none;
+    }
+
+    .routes-grid,
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cta-band {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 28px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <!-- Hero & Search -->
+  <section class="hero" id="find-ride">
+    <div class="container">
+      <div class="hero-badge">
+        Verified BITS Pilani Campus Network
+      </div>
+      <h1 class="hero-title">
+        Split cabs smoothly with fellow BITSians.
+      </h1>
+      <p class="hero-subtitle">
+        Find or post cab shares to Delhi IGI Airport, Jaipur, Loharu Junction, and beyond.
+        No chaotic WhatsApp groups—just structured rides, transparent fares, and verified students.
+      </p>
+
+    </div>
+  </section>
+
+
+  <!-- How It Works -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">How it works</h2>
+          <p class="section-desc">Built to get you from hostel gate to terminal without the hassle.</p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Verify with your BITS email</h3>
+          <p>Only verified campus accounts can post or request seats, keeping every cab trusted and student-only.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Match by time &amp; luggage</h3>
+          <p>Filter rides by departure window, available seats, and cab type so everyone travels comfortably.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Confirm &amp; split the fare</h3>
+          <p>Coordinate pickup points like Main Gate or your hostel directly with co-passengers and split evenly.</p>
+        </div>
+      </div>
+
+      <!-- Bottom Call to Action -->
+      <div class="cta-band">
+        <div>
+          <h2>Already booked a cab for the weekend?</h2>
+          <p>List your extra seats in under a minute and cut your travel cost significantly.</p>
+        </div>
+        <a href="#" class="btn btn-primary btn-lg">Post a Ride</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
