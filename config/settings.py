@@ -37,7 +37,7 @@ ALLOWED_HOSTS = [
 ]
 
 AUTHENTICATION_BACKENDS = [
-    'allauth.account.auth_backends.ModelBackend',
+    'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'django.contrib.humanize',
     'user',
 ]
 
@@ -95,7 +96,7 @@ if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
         },
     }
 
-LOGIN_REDIRECT_URL = 'users.home'
+LOGIN_REDIRECT_URL = 'users:home'
 
 LOGOUT_REDIRECT_URL = ''
 

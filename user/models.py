@@ -9,6 +9,11 @@ class User(AbstractUser):
         null=False,
      )
 
+    year = models.PositiveIntegerField(
+        verbose_name="College year",
+        null=True,
+     )
+
     REQUIRED_FIELDS = ['email']
 
     

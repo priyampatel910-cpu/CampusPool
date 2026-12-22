@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Dashboard — CampusPool{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dash-wrapper {
+    padding: 40px 0 24px;
+  }
+
+  /* Header */
+  .dash-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .dash-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .dash-subtitle {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+  }
+
+  .dash-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Section Headers */
+  .dash-section {
+    margin-bottom: 48px;
+  }
+
+  .dash-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .dash-section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .dash-section-note {
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.775rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-waitlist {
+    background-color: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+  }
+
+  .badge-confirmed {
+    background-color: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+  }
+
+  .badge-past {
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+  }
+
+  /* Request Cards */
+  .card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .request-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: 1.4fr 1.1fr auto;
+    gap: 24px;
+    align-items: center;
+    transition: border-color 0.15s ease;
+  }
+
+  .request-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .route-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.075rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .route-arrow {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .meta-item strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Waitlist Box */
+  .waitlist-box {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .waitlist-rank {
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .waitlist-rank span {
+    color: var(--primary);
+  }
+
+  .waitlist-hint {
+    font-size: 0.775rem;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .request-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: inline-flex;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background-color: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Confirmed Trip Cards */
+  .trip-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .trip-card-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background-color: var(--bg-subtle);
+  }
+
+  .trip-card-body {
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 24px;
+  }
+
+  .detail-group-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .detail-list strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .passenger-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .passenger-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .passenger-name {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .passenger-meta {
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+  }
+
+  .empty-state h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .empty-state p {
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    margin-bottom: 16px;
+  }
+
+  .is-hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 960px) {
+    .request-card {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .trip-card-body {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .dash-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .dash-section-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .trip-card-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container dash-wrapper">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title">
+        Welcome back, {{ user.first_name|default:user.username }}
+      </h1>
+      <p class="dash-subtitle">
+        Track your CampusPool cab requests, waitlist priority, and confirmed rides in one place.
+      </p>
+    </div>
+
+    <div class="dash-actions">
+      {# Replace href with {% url 'available_trips' %} #}
+      <a href="#" class="btn btn-primary btn-lg">
+        Browse Open Trips &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Section 1: Pending Cab Requests (Waitlist) -->
+  <section class="dash-section" id="requests">
+    <div class="dash-section-head">
+      <div>
+        <h2 class="dash-section-title">Current Cab Requests</h2>
+        <p class="dash-section-note">
+          Requests remain separate until a coordinator finalizes the cab list. Waitlist order can shift based on college year.
+        </p>
+      </div>
+    </div>
+
+    {% if cab_requests %}
+      <div class="card-stack">
+        {% for req in cab_requests %}
+          <article class="request-card">
+            <div>
+              <div class="route-heading">
+                <span>{{ req.origin }}</span>
+                <span class="route-arrow">&rarr;</span>
+                <span>{{ req.destination }}</span>
+                <span class="badge badge-waitlist">Waitlisted</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-item">
+                  <strong>Date:</strong> {{ req.departure_time|date:"D, d M Y · g:i A" }}
+                </span>
+                {% if req.pickup_point %}
+                  <span class="meta-item">
+                    <strong>Pickup:</strong> {{ req.pickup_point }}
+                  </span>
+                {% endif %}
+                <span class="meta-item">
+                  <strong>Seats:</strong> {{ req.seats_requested|default:1 }}
+                </span>
+              </div>
+            </div>
+
+            <div class="waitlist-box">
+              <div class="waitlist-rank">
+                You are <span>{{ req.waitlist_position|ordinal }}</span> out of {{ req.waitlist_total }}
+              </div>
+              <div class="waitlist-hint">
+                Priority is assigned by college year and may update until finalized by the coordinator.
+              </div>
+            </div>
+
+            <div class="request-actions">
+              {# Replace href with {% url 'edit_request' req.id %} #}
+              <a href="#" class="btn btn-outline">
+                Edit / Delete
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No pending cab requests</h3>
+        <p>Browse upcoming CampusPool trips with open seats to submit a request.</p>
+        {# Replace href with {% url 'available_trips' %} #}
+        <a href="#" class="btn btn-primary">Find Available Trips</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Section 2: Confirmed Trips (Upcoming & Past) -->
+  <section class="dash-section" id="confirmed-trips">
+    <div class="dash-section-head">
+      <div>
+        <h2 class="dash-section-title">Confirmed Trips</h2>
+        <p class="dash-section-note">
+          Finalized cabs with driver details, timings, and your co-passengers.
+        </p>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="Filter trips">
+        <button type="button" class="tab-btn active" data-filter="all">All</button>
+        <button type="button" class="tab-btn" data-filter="upcoming">Upcoming</button>
+        <button type="button" class="tab-btn" data-filter="past">Past</button>
+      </div>
+    </div>
+
+    {% if upcoming_trips or past_trips %}
+      <div class="card-stack" id="trip-list">
+
+        {# Upcoming Confirmed Trips #}
+        {% for trip in upcoming_trips %}
+          <article class="trip-card" data-status="upcoming">
+            <div class="trip-card-header">
+              <div class="route-heading" style="margin-bottom: 0;">
+                <span>{{ trip.origin }}</span>
+                <span class="route-arrow">&rarr;</span>
+                <span>{{ trip.destination }}</span>
+              </div>
+              <span class="badge badge-confirmed">Confirmed · Upcoming</span>
+            </div>
+
+            <div class="trip-card-body">
+              <div>
+                <div class="detail-group-title">Trip Details</div>
+                <div class="detail-list">
+                  <div><strong>Departure:</strong> {{ trip.departure_time|date:"D, d M Y · g:i A" }}</div>
+                  {% if trip.pickup_point %}
+                    <div><strong>Pickup:</strong> {{ trip.pickup_point }}</div>
+                  {% endif %}
+                  {% if trip.fare_per_person %}
+                    <div><strong>Est. Split:</strong> ₹{{ trip.fare_per_person }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div>
+                <div class="detail-group-title">Cab Details</div>
+                {% if trip.cab %}
+                  <div class="detail-list">
+                    <div><strong>Vehicle:</strong> {{ trip.cab.model }}</div>
+                    <div><strong>Plate:</strong> {{ trip.cab.plate_number }}</div>
+                    <div><strong>Driver:</strong> {{ trip.cab.driver_name }} ({{ trip.cab.driver_phone }})</div>
+                  </div>
+                {% else %}
+                  <div class="detail-list">
+                    <div>Vehicle and driver details will appear once assigned by the coordinator.</div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="detail-group-title">Sharing With</div>
+                <div class="passenger-list">
+                  {% for student in trip.co_passengers %}
+                    <div class="passenger-chip">
+                      <span class="passenger-name">{{ student.name }}</span>
+                      <span class="passenger-meta">
+                        {% if student.year %}{{ student.year }}{% endif %}
+                        {% if student.phone %} · {{ student.phone }}{% endif %}
+                      </span>
+                    </div>
+                  {% empty %}
+                    <span class="meta-item">No other passengers listed yet.</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+
+        {# Past Confirmed Trips #}
+        {% for trip in past_trips %}
+          <article class="trip-card" data-status="past">
+            <div class="trip-card-header">
+              <div class="route-heading" style="margin-bottom: 0;">
+                <span>{{ trip.origin }}</span>
+                <span class="route-arrow">&rarr;</span>
+                <span>{{ trip.destination }}</span>
+              </div>
+              <span class="badge badge-past">Completed</span>
+            </div>
+
+            <div class="trip-card-body">
+              <div>
+                <div class="detail-group-title">Trip Details</div>
+                <div class="detail-list">
+                  <div><strong>Date:</strong> {{ trip.departure_time|date:"D, d M Y · g:i A" }}</div>
+                  {% if trip.pickup_point %}
+                    <div><strong>Pickup:</strong> {{ trip.pickup_point }}</div>
+                  {% endif %}
+                  {% if trip.fare_per_person %}
+                    <div><strong>Fare Split:</strong> ₹{{ trip.fare_per_person }}</div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div>
+                <div class="detail-group-title">Cab Details</div>
+                {% if trip.cab %}
+                  <div class="detail-list">
+                    <div><strong>Vehicle:</strong> {{ trip.cab.model }}</div>
+                    <div><strong>Plate:</strong> {{ trip.cab.plate_number }}</div>
+                    <div><strong>Driver:</strong> {{ trip.cab.driver_name }}</div>
+                  </div>
+                {% else %}
+                  <div class="detail-list">
+                    <div>No cab record archived.</div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="detail-group-title">Shared With</div>
+                <div class="passenger-list">
+                  {% for student in trip.co_passengers %}
+                    <div class="passenger-chip">
+                      <span class="passenger-name">{{ student.name }}</span>
+                      <span class="passenger-meta">{% if student.year %}{{ student.year }}{% endif %}</span>
+                    </div>
+                  {% empty %}
+                    <span class="meta-item">Solo trip.</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No confirmed trips yet</h3>
+        <p>Once a coordinator finalizes a cab list that includes you, the trip and cab details will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tripCards = document.querySelectorAll('#trip-list .trip-card');
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.dataset.filter;
+      tripCards.forEach((card) => {
+        if (filter === 'all' || card.dataset.status === filter) {
+          card.classList.remove('is-hidden');
+        } else {
+          card.classList.add('is-hidden');
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}
